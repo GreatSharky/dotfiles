@@ -9,14 +9,14 @@ Each directory mirrors its target under `~/.config/`.
 | Directory     | Configures                                                    | Target                                |
 | ------------- | ------------------------------------------------------------- | ------------------------------------- |
 | `hypr/`       | Hyprland (Lua config), hypridle, hyprlock, hyprpaper          | `~/.config/hypr/`                     |
-| `quickshell/` | Quickshell: the bar, wallpaper clock and popups (see its README) | `~/.config/quickshell/`            |
+| `quickshell/` | Quickshell: the bar, wallpaper clock, popups and notifications (see its README) | `~/.config/quickshell/` |
 | `git/`        | Global git config and ignore file                             | `~/.config/git/`                      |
 | `ghostty/`    | Ghostty terminal (Tokyo Night theme, JetBrainsMono Nerd Font) | `~/.config/ghostty/`                  |
-| `bash/`       | Bash startup files                                            | `~/.bashrc`, `~/.bash_profile` (home) |
+| `bash/`       | Bash startup files                                            | `~/.bashrc`, `~/.bash_profile`, `~/.profile` (home) |
 
 `.luarc.json` points the Lua language server at Hyprland's stubs for editor completion.
 
-Bash is the exception to the convention: it has no XDG location, so `bash/bashrc` and `bash/bash_profile` link to `~/.bashrc` and `~/.bash_profile` in `$HOME`.
+Bash is the exception to the convention: it has no XDG location, so `bash/bashrc`, `bash/bash_profile` and `bash/profile` link to `~/.bashrc`, `~/.bash_profile` and `~/.profile` in `$HOME`.
 
 ## Linking
 
@@ -27,7 +27,7 @@ This repo only holds the config files. Linking them into `~/.config` is handled 
 Dependencies are designed to be handled by an Ansible-playbook that also does the linking for these configs. The configs expect these programs to be installed:
 
 - Hyprland (with Lua config support), hypridle, hyprlock, hyprpaper, hyprlauncher, hyprpolkitagent
-- Quickshell (the bar, see `quickshell/README.md` for its own requirements)
+- Quickshell (the bar and notifications, see `quickshell/README.md` for its own requirements). It is the notification server, so no other notification daemon should be running
 - Ghostty
 - Nautilus
 - Firefox
@@ -36,7 +36,6 @@ Dependencies are designed to be handled by an Ansible-playbook that also does th
 - `brightnessctl`
 - `playerctl` for the media keys
 - BlueZ (`bluez`, `bluez-utils`) for Bluetooth
-- dunst for notifications, until Quickshell takes that over
 - JetBrainsMono Nerd Font
 
 ## Conventions
@@ -50,11 +49,11 @@ Dependencies are designed to be handled by an Ansible-playbook that also does th
 - `bash/bash_profile` sets the XDG directories, `CLAUDE_CONFIG_DIR` and `ANSIBLE_HOME`, picks `nvim` as `EDITOR` when it is installed (otherwise `vim`), and only redirects the less and Python history files when their state directories already exist.
 - Hyprland uses the Finnish layout with the `nodeadkeys` variant, so `~` and `^` type with a single AltGr combination, and the `scrolling` layout.
 - Some Hyprland key binds are Lua functions that also tell Quickshell what changed, by emitting a custom event (for example `nav-refresh` after swapping columns, and the new value after a brightness key). The events and where they are handled are listed in `quickshell/README.md`.
-- Hyprland starts the session programs itself: Quickshell, hyprpaper, Firefox, hypridle, the polkit agent and a quake-style Ghostty. greetd launches Hyprland, so `bash_profile` is not read there. Environment for the desktop session is set in `hypr/hyprland.lua`.
+- Hyprland starts the session programs itself: Quickshell, hyprpaper, Firefox, hypridle, the polkit agent and a quake-style Ghostty. greetd starts the session through an sh-style login shell, which reads `~/.profile` and not `~/.bash_profile`, so `bash/profile` hands over to `bash_profile` when that shell is Bash. Environment specific to the desktop session is set in `hypr/hyprland.lua`.
 - Ghostty reads its config only at startup or on reload (Ctrl+Shift+, by default). If a long-running instance, such as the autostarted quake terminal, was started before the config was linked, reload it or restart it.
 - After a long gap between updates, run a full `sudo pacman -Syu` before installing anything. A stale package database gives 404 errors, and `pacman -Sy <package>` alone is a partial upgrade that can break the system.
 
 ## Planned
 
 - Track the Claude Code config in `~/.config/claude` (settings and skills only, never credentials).
-- Quickshell: Bluetooth audio and a notification daemon (see `quickshell/README.md`).
+- Quickshell: Bluetooth audio, and the remaining notification features such as sound, grouping and a scrollable panel (see `quickshell/README.md`).

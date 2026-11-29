@@ -2,9 +2,6 @@
 // The shared state of the notification system: the records, the persisted settings and the
 // rules (see "Notifications" in the README). The server feeds it with receive(); the toast,
 // panel and bell only read from it.
-//
-// Not connected yet: nothing instantiates this singleton, so it does nothing until
-// Notifications.qml calls NotificationStore.receive(n).
 pragma Singleton
 
 import Quickshell

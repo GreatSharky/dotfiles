@@ -1,6 +1,6 @@
 # Quickshell
 
-The desktop shell for Hyprland: a top bar, a wallpaper clock and popups, written in QML with [Quickshell](https://quickshell.org).
+The desktop shell for Hyprland: a top bar, a wallpaper clock, popups and notifications, written in QML with [Quickshell](https://quickshell.org).
 
 ## Running
 
@@ -15,7 +15,7 @@ The desktop shell for Hyprland: a top bar, a wallpaper clock and popups, written
 
 | Path | What it is |
 | ---- | ---------- |
-| `shell.qml` | Entry point: the wallpaper clock and the bar |
+| `shell.qml` | Entry point: the wallpaper clock, the bar, the notification server and the toasts |
 | `SystemTray.qml` | The bar. One `PanelWindow` per screen, 50 px tall but only 30 px reserved (`exclusiveZone`), so icons can grow below the strip.|
 | `WallpaperClock.qml` | A large clock on the `bottom` layer, behind the windows |
 | `components/` | Everything the bar is built from (below) |
@@ -28,11 +28,11 @@ Layout inside the bar: workspaces on the left, then the window map, the clock in
 | Component | What it does |
 | --------- | ------------ |
 | `Theme` | Singleton with the Tokyo Night colors and the font. Use `Theme.fg`, `Theme.accent` and so on instead of literals |
-| `Functions` | Singleton with helpers: `levelGlyph` (pick a glyph for a 0 to 1 value from a `{ min, glyph }` list), `patternMatch`, and three width curves for the workspace pills |
+| `Functions` | Singleton with helpers: `levelGlyph` (pick a glyph for a 0 to 1 value from a `{ min, glyph }` list), `patternMatch`, `programOf` (the program in a window, also inside a terminal), and three width curves for the workspace pills |
 | `Time`, `ClockWidget` | The clock: `Time` is a singleton text from `SystemClock`, `ClockWidget` is the `Text` that shows it (in the bar and on the wallpaper) |
 | `Workspaces` | One pill per workspace, the focused one is widest |
 | `NavigationBar` | The window map: icons of the tiled windows on the focused workspace, sorted by x position, click to focus |
-| `AppIcon` | A clickable icon that animates its size |
+| `AppIcon` | A clickable icon that animates its size, with an optional `badge` dot |
 | `Indicator` | An icon plus an optional value, with an optional `popup`. `percent` formats a value as `" 5 %"`, `"10 %"`, `"100%"` and keeps the width fixed so the bar and popups do not move |
 | `StatusArea` | The right side of the bar |
 | `Volume`, `Mic`, `Brightness`, `Battery`, `Network` | The indicators. Battery uses UPower, the network one uses `Quickshell.Networking` |
@@ -42,11 +42,17 @@ Layout inside the bar: workspaces on the left, then the window map, the clock in
 | `NetworkPanel`, `WifiConnectionIndicator` | Wi-Fi popup: lists networks while open, a click connects (asks for a password inline when needed), a right click forgets a saved network |
 | `QuickButton`, `QuickSlider`, `QuickSwitch` | Controls themed from `Theme`, built on `QtQuick.Controls.Basic` |
 | `SectionHeader` | A labeled divider line |
+| `Notifications` | The notification server. Hands what arrives to the store and logs it |
+| `NotificationStore` | Singleton with the notifications, the saved settings, the rules and the actions (`open`, `dismiss`, `markRead`, `setAppFlag`, `setMode`) |
+| `Toasts`, `ToastCard` | The overlay window and one popup in it, with its own lifetime |
+| `NotificationIndicator`, `NotificationPanel` | The bell with the unread count, and its popup with the global mode button and the list |
+| `NotificationCard`, `PanelCard` | The shared card (icon, text, click to go to the app), and the panel version with per-app buttons |
+| `CustomIcons` | Singleton that looks up the files in `icons/` |
 
 ## Conventions and gotchas
 
 - **`components/qmldir` must list every component**, and singletons need the `singleton` prefix. A file that is not listed is "not a type" at runtime. The file exists so `qmlls` can see the singletons, which is why `Theme.fg` shows no `missing-property` warnings.
-- **Custom icons:** `icons/<name>.svg` or `.png`, with the lowercase window class as the name, wins over the desktop-entry icon. A program inside a terminal is matched on the window title instead (`nvim`, `claude-code` in `NavigationBar.qml`). Unknown apps fall back to a generic icon.
+- **Custom icons:** `icons/<name>.svg` or `.png`, with the lowercase window class as the name, wins over the desktop-entry icon. A program inside a terminal is matched on the window title instead (`nvim`, `claude-code` in `terminalPrograms` in `Functions.qml`). Unknown apps fall back to a generic icon.
 - **Do not name a component after a Qt type.** A file that imports `QtQuick.Controls` sees Qt's own `Popup` instead of yours, which is why the popup is called `QuickPopup`.
 - **Fixed-width popup content.** A layout recomputes its own `implicitWidth` from its children, so popup content is a plain `Item` with a fixed `implicitWidth` and the layout fills it. Otherwise the popup resizes and moves when a value changes.
 - **Popups need `focusable: true` on the bar window** to receive keyboard input (the Wi-Fi password field).
@@ -72,9 +78,11 @@ The event names are plain strings in both places, so change them together.
 - BlueZ, for Bluetooth (`bluez`, `bluez-utils`)
 - JetBrainsMono Nerd Font (glyphs and the UI font)
 
-## Notifications (spec, not built yet)
+## Notifications
 
-Notifications still come from `dunst`, which owns `org.freedesktop.Notifications` on the session bus. Only one program can own that name. This is the spec for replacing dunst with a Quickshell notification server (`Quickshell.Services.Notifications`). Losing notifications while Quickshell is not running is accepted, so there is no fallback daemon.
+Quickshell is the notification server (`Quickshell.Services.Notifications`) and owns `org.freedesktop.Notifications` on the session bus, so dunst is shut down (below). Losing notifications while Quickshell is not running is accepted, so there is no fallback daemon. Everything below except sound is built; open items are under Roadmap.
+
+To test: `notify-send -a <app> "Title" "Body"`. What arrives is logged in full, see `quickshell log -f`.
 
 ### Goals
 
@@ -88,25 +96,27 @@ A notification can be presented in four ways, each decided separately:
 
 | Style | What it is |
 | ----- | ---------- |
-| Sound | A short sound file played with `pw-play` (no Qt Multimedia is installed). Rate limited |
-| Toast | A small text popup on a screen edge. Overlay window, no keyboard focus, click-through outside the card, short timeout, a limit on how many show at once |
-| Panel | A dropdown from the bar with the stored notifications grouped by app, dismiss and clear all, the global modes and the per-app settings |
+| Sound | Not built yet. A short sound file played with `pw-play` (no Qt Multimedia is installed). Rate limited |
+| Toast | A small text popup on a screen edge. Overlay window, no keyboard focus, click-through outside the card, short timeout (paused on hover), at most three at once |
+| Panel | A dropdown from the bell with the stored notifications, newest first. Each card has dismiss and the per-app buttons, and the top has the global mode button |
 | Indicator | A bell with an unread count in the status area, and a dot on the app's icon in the navigation bar |
 
 ### Rules
 
-- Every notification is stored and shown in the panel. The other styles are decided one by one.
+- Every notification is stored. Each style, the panel included, is decided one by one.
 - A style fires only when **the app allows it and no global mode blocks it**.
-- The app is identified by the `desktopEntry` hint, falling back to `appName`.
-- **A new app is quiet:** panel and indicator only, sound and toast off. It is added to the settings when it first notifies, and its styles are opted into from the panel.
-- **Global modes** are three independent switches: no sound, no popups (the toast) and no indicators. They apply to every notification, and the panel stays available on demand.
+- The app is identified by the `desktopEntry` hint, falling back to `appName`. A program that notifies through the terminal is recognized by the title instead (`Claude Code` becomes `claude-code`, see `terminalPrograms` in `NotificationStore.qml`).
+- **A new app is quiet:** sound off, toast, panel and indicator on (`quietDefaults`). It is added to the settings when it first notifies, and its styles are changed from the buttons on its cards. The panel button is disabled, because turning it off would hide the cards it sits on.
+- **Global modes** are three switches: no sound, no popups (the toast) and no indicators. One button cycles through four combinations: everything, no sounds, also no popups, and also no indicators. The bell shows the current one. They apply to every notification, and the panel stays available on demand.
 - **No urgency passes the filters.** Critical notifications obey the modes and the app settings like all others.
 - **Modes persist** until you change them, and survive a restart. No expiry.
-- **The toast is configurable:** which edge or corner, and which monitor (the focused one or a named output).
+- **The toast is configurable** in the settings file: which corner, and which monitor (the focused one or a named output).
 
 ### Going to the app
 
-On a click, find the app's window and focus it with `hl.dsp.focus({ window = "address:0x…" })` through `Hyprland.dispatch`. This should also switch to the window's workspace (verify when building). The window is matched from the app (desktop entry or name) to the window class, the same way `NavigationBar` finds icons. With several matching windows, take the most recently focused. If none is running, launch the app's desktop entry. Then mark the notification as read. Do not rely on the notification's own default action, because on Wayland an app often cannot raise itself.
+A click on a toast or a panel card marks the notification as read, closes the panel, focuses the app's window (`hl.dsp.focus` through `Hyprland.dispatch`) and runs the notification's `default` action, which lets the app show the right place. The window is matched with `Functions.programOf`. With several matching windows the first one wins. Invoking the action usually closes the notification.
+
+The navigation bar shows a dot on the icon of a window with unread notifications, and focusing that window marks them as read. Windows of the same program share the dot.
 
 ### Storage
 
@@ -116,19 +126,9 @@ Settings live in `Quickshell.statePath("notifications.json")`, not in the repo, 
 {
   "modes": { "noSound": false, "noPopups": false, "noIndicators": false },
   "toast": { "position": "top-right", "monitor": "focused" },
-  "apps": { "org.telegram.desktop": { "sound": false, "toast": false, "panel": true, "indicator": true } }
+  "apps": { "org.telegram.desktop": { "sound": false, "toast": true, "panel": true, "indicator": true } }
 }
 ```
-
-### Build order
-
-1. **Receive notifications.** Start a `NotificationServer`, log what arrives and test with `notify-send -a <app> ...`. Stop dunst first (below).
-2. **Data model and settings.** Store notifications, load and save the settings file, resolve the app key and apply the rules (defaults, modes, no urgency bypass).
-3. **Toast.** The edge popup, with position and monitor from the settings.
-4. **Bell and panel.** Unread count in the bar and the panel with the notification list and the three mode switches.
-5. **Per-app settings.** Edit the four styles per app from the panel.
-6. **Sound.** Play a file for apps that allow it.
-7. **Go to the app.** Window lookup and focus, launching the app if needed, and the dot on the app icon in the navigation bar.
 
 ### Shutting dunst down
 
@@ -142,7 +142,14 @@ Undo with `systemctl --user unmask dunst.service`. Removing the package (`sudo p
 
 ## Roadmap
 
-- Build the notification system above.
+Notifications, possible next steps:
+
+- [ ] **Scrollable panel with a maximum height.** A long list makes the popup taller than the screen.
+- [ ] **A view for notifications that are not shown in the panel** (apps with the panel style off). They are listed nowhere now, so the style cannot be turned back on from the shell. Enable the panel button on the cards after this.
+- [ ] **Group notifications per app** in the panel. Possibly also collapse identical ones into one entry with a count, such as the generic messages Telegram sends in a burst after the screen has been locked.
+- [ ] Sound.
+- [ ] Clear all button (`clearAll` already exists).
+- [ ] Launch the app on click when it has no window, and pick the most recently focused of several windows.
 
 ## Resources
 
