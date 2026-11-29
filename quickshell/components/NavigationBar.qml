@@ -17,17 +17,6 @@ WrapperRectangle {
         id: container
         readonly property HyprlandWorkspace workspace: Hyprland.focusedWorkspace
         property var apps: (workspace?.toplevels.values ?? []).filter(t => t.lastIpcObject.at != undefined && !t.lastIpcObject.floating).sort((a, b) => a.lastIpcObject.at[0] - b.lastIpcObject.at[0])
-        // Names of the program running inside a terminal window, matched on the title.
-        readonly property var terminalIcons: [
-            {
-                pattern: /^n?vim?\b/,
-                icon: "nvim"
-            },
-            {
-                pattern: /^[✳✻◐◑◒◓·]/,
-                icon: "claude-code"
-            }
-        ]
         // Custom icons: any icons/<name>.svg or icons/<name>.png, keyed by the
         // lowercase file name without extension. They win over the desktop entry icons.
         FolderListModel {
@@ -73,10 +62,9 @@ WrapperRectangle {
                 readonly property string appClass: modelData.lastIpcObject.class
                 readonly property var entry: DesktopEntries.heuristicLookup(icon.appClass)
 
-                readonly property bool isTerminal: icon.appClass === "com.mitchellh.ghostty"
-                readonly property string terminalIcon: isTerminal ? Functions.patternMatch(modelData.title, container.terminalIcons) : ""
                 // The program inside a terminal if one matched, otherwise the window class.
-                readonly property string iconName: terminalIcon !== "" ? terminalIcon : modelData.lastIpcObject.class
+                readonly property string iconName: Functions.programOf(modelData)
+                readonly property string terminalIcon: iconName !== appClass ? iconName : ""
                 anchors.verticalCenter: container.verticalCenter
                 anchors.verticalCenterOffset: modelData.activated ? 6 : 0
 

@@ -38,6 +38,10 @@ Rectangle {
     border.width: 1
     border.color: Theme.border
 
+    // A click goes to the app that sent the notification.
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    TapHandler { onTapped: NotificationStore.open(root.record) }
+
     RowLayout {
         id: content
         anchors.fill: parent
@@ -64,7 +68,7 @@ Rectangle {
             }
             Text {
                 Layout.fillWidth: true
-                text: root.notification.summary
+                text: root.notification?.summary ?? root.record.summary
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: 13
@@ -74,7 +78,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 visible: text !== ""
-                text: root.notification.body
+                text: root.notification?.body ?? root.record.body
                 textFormat: Text.PlainText
                 color: Theme.fgDark
                 font.family: Theme.font

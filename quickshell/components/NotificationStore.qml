@@ -8,6 +8,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 
@@ -132,6 +133,22 @@ Singleton {
     function markAppRead(key) { items = items.map(r => r.key === key ? Object.assign({}, r, { read: true }) : r) }
     function dismiss(id) { items.find(r => r.id === id)?.notification.dismiss() }      // fires `closed`
     function clearAll() { items.slice().forEach(r => r.notification.dismiss()) }
+
+    // Go to the app that sent a notification: focus its window and run the notification's
+    // default action, which lets the app show the right place (for example the right chat).
+    function open(record) {
+        const target = Hyprland.toplevels.values.find(
+            t => Functions.programOf(t).toLowerCase() === record.key.toLowerCase())
+        const action = record.notification.actions.find(a => a.identifier === "default")
+
+        markRead(record.id)
+        PopupManager.current = null                  // closes the panel
+        if (target) {
+            const address = target.address
+            Qt.callLater(() => Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`))
+        }
+        action?.invoke()                             // last: this usually closes the notification
+    }
 
     function setAppFlag(key, flag, value) {
         const current = settings.apps[key] ?? quietDefaults

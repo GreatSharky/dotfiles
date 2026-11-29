@@ -43,6 +43,21 @@ Singleton {
     return result
   }
 
+  // Names of the program running inside a terminal window, matched on the title.
+  readonly property var terminalPrograms: [
+    { pattern: /^n?vim?\b/, icon: "nvim" },
+    { pattern: /^[✳✻◐◑◒◓·]/, icon: "claude-code" }
+  ]
+
+  // The program in a window: the one running inside a terminal if its title matches,
+  // else the window class. `toplevel` is a HyprlandToplevel.
+  function programOf(toplevel: var): string {
+    const appId = toplevel.wayland?.appId || toplevel.lastIpcObject?.class || ""
+    if (appId !== "com.mitchellh.ghostty")
+      return appId
+    return patternMatch(toplevel.title, terminalPrograms) || appId
+  }
+
   // Match pattern and return icon
   function patternMatch(title: string, patterns: var): string {
     for (const rule of patterns) {
