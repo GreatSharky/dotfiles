@@ -43,6 +43,9 @@ Scope {
           right: parent.right
         }
         height: 30
+        // With the mouse on the bar, the bar has the keyboard instead of the popup.
+        focus: true
+        Keys.onEscapePressed: PopupManager.dismiss()
 
         Rectangle {
           anchors.fill: parent

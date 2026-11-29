@@ -21,10 +21,6 @@ Indicator {
 
     popup: QuickPopup {
         id: popup
-        anchor.item: network
-        anchor.rect.y: network.height
-        anchor.rect.x: (network.width - popup.implicitWidth) / 2
-
         NetworkPanel { scanning: popup.open }
     }
 }

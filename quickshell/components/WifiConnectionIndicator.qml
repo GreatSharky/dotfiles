@@ -113,6 +113,8 @@ WrapperMouseArea {
     onAskingPasswordChanged: {
         if (askingPassword)
             Qt.callLater(() => passwordField.forceActiveFocus())
+        else
+            root.forceActiveFocus()    // the hidden field drops focus; keep Esc working in the popup
     }
 
     Connections {

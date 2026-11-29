@@ -22,10 +22,6 @@ Indicator {
 
     popup: QuickPopup {
         id: popup
-        anchor.item: audio
-        anchor.rect.y: audio.height
-        anchor.rect.x: (audio.width - popup.implicitWidth) / 2
-
         VolumePanel {}
     }
 }
