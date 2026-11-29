@@ -70,8 +70,20 @@ Singleton {
     }
 
     // ------------------------------------------------------------------ rules
-    // The desktop entry, else the app name, else "unknown" (some apps send neither).
+    // Programs that notify through the terminal, recognized by the title. Their key matches the
+    // icon name the navigation bar gives their window, so the badge finds them.
+    readonly property var terminalPrograms: [
+        { pattern: /^Claude Code$/, key: "claude-code" }
+    ]
+
+    // A known terminal program, else the desktop entry, else the app name, else "unknown"
+    // (some apps send neither).
     function appKeyOf(n) {
+        if (n.desktopEntry === "com.mitchellh.ghostty") {
+            const match = terminalPrograms.find(p => p.pattern.test(n.summary))
+            if (match)
+                return match.key
+        }
         return n.desktopEntry || n.appName || "unknown"
     }
 
@@ -85,6 +97,13 @@ Singleton {
             panel: a.panel,
             indicator: a.indicator && !settings.modes.noIndicators
         }
+    }
+
+    function hasUnread(key) {
+        return items.some(r => !r.read
+            && r.key.toLowerCase() === key.toLowerCase()
+            && effectsFor(r).indicator
+        )
     }
 
     // ---------------------------------------------------------------- actions

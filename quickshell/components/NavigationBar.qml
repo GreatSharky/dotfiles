@@ -70,9 +70,10 @@ WrapperRectangle {
             AppIcon {
                 id: icon
                 required property var modelData
-                readonly property var entry: DesktopEntries.heuristicLookup(modelData.lastIpcObject.class)
+                readonly property string appClass: modelData.lastIpcObject.class
+                readonly property var entry: DesktopEntries.heuristicLookup(icon.appClass)
 
-                readonly property bool isTerminal: modelData.lastIpcObject.class === "com.mitchellh.ghostty"
+                readonly property bool isTerminal: icon.appClass === "com.mitchellh.ghostty"
                 readonly property string terminalIcon: isTerminal ? Functions.patternMatch(modelData.title, container.terminalIcons) : ""
                 // The program inside a terminal if one matched, otherwise the window class.
                 readonly property string iconName: terminalIcon !== "" ? terminalIcon : modelData.lastIpcObject.class
@@ -84,6 +85,11 @@ WrapperRectangle {
                 source: container.customIcons[iconName.toLowerCase()] ?? (terminalIcon !== "" ? Quickshell.iconPath(terminalIcon, "application-x-executable") : Quickshell.iconPath(entry?.icon ?? iconName, "application-x-executable"))
 
                 onClicked: Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${modelData.address}" })`)
+
+                badge: NotificationStore.hasUnread(icon.iconName)
+                // Looking at the window counts as reading its notifications.
+                readonly property bool seen: modelData.activated && badge
+                onSeenChanged: if (seen) Qt.callLater(NotificationStore.markAppRead, icon.iconName)
             }
         }
     }
