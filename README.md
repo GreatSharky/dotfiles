@@ -26,6 +26,7 @@ Bash is the exception to the convention: it has no XDG location, so `bash/bashrc
 | ------ | -------- |
 | `preferences.lua` | The mod key and the default programs, shared by other modules |
 | `quickshell.lua` | The event bridge to Quickshell |
+| `guard.lua` | Key binds that are blocked for some windows |
 | `display.lua` | Monitor setup and cursor size |
 | `autostart.lua` | Session services and startup apps |
 | `appearance.lua` | Gaps, borders, window decoration and the default wallpaper |
@@ -33,9 +34,9 @@ Bash is the exception to the convention: it has no XDG location, so `bash/bashrc
 | `layout.lua` | Tiling layout |
 | `input.lua` | Keyboard, mouse, touchpad and gestures |
 | `rules.lua` | General window rules |
-| `quake.lua` | The drop-down terminal: start, window rule and key bind |
+| `quake.lua` | The drop-down terminal: start, window rule, key bind and guards |
 | `binds/session.lua` | Launchers, screen lock and exit |
-| `binds/windows.lua` | Focus, swap, resize, float, close and mouse drag |
+| `binds/windows.lua` | Focus, swap, resize, float, maximize, close and mouse drag |
 | `binds/workspaces.lua` | Workspace switching, moving windows and the scratchpad |
 | `binds/media.lua` | Volume, microphone, brightness and playback keys |
 

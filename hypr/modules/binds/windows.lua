@@ -1,9 +1,14 @@
 -- Focus, move, resize and close windows.
 local mainMod = require("modules.preferences").mainMod
 local quickshell = require("modules.quickshell")
+local quake = require("modules.quake")
+local guard = require("modules.guard")
 
-hl.bind(mainMod .. " + W", hl.dsp.window.close())
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+-- Windows that must not be closed or tiled. The quake terminal would lose its place and size.
+local protected = { quake.isQuake }
+
+hl.bind(mainMod .. " + W", guard.unlessAny(protected, hl.dsp.window.close()))
+hl.bind(mainMod .. " + V", guard.unlessAny(protected, hl.dsp.window.float({ action = "toggle" })))
 
 -- Move focus with mainMod + H/J/K/L
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -24,7 +29,16 @@ end
 hl.bind(mainMod .. " + SHIFT + H", swapColumn("l"))
 hl.bind(mainMod .. " + SHIFT + L", swapColumn("r"))
 
-hl.bind(mainMod .. " + O", hl.dsp.layout("colresize +conf"))
+-- Toggle the focused window's size: a floating window is maximized and restored, a tiled column
+-- cycles through the configured widths.
+hl.bind(mainMod .. " + O", function()
+    local window = hl.get_active_window()
+    if window and window.floating then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+    else
+        hl.dispatch(hl.dsp.layout("colresize +conf"))
+    end
+end)
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
