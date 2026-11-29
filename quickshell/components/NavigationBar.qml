@@ -42,8 +42,8 @@ WrapperRectangle {
         onAppsChanged: {
             Hyprland.refreshToplevels();
         }
-        // hyprland.lua emits a custom "nav-refresh" event after swapping columns (Hyprland sends no
-        // event for that). Re-read the windows so the navigation bar shows the new order.
+        // hypr/modules/binds/windows.lua emits a custom "nav-refresh" event after swapping columns
+        // (Hyprland sends no event for that). Re-read the windows so the navigation bar shows the new order.
         Connections {
             target: Hyprland
             function onRawEvent(event) {

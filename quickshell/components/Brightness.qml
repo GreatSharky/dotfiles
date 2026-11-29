@@ -16,7 +16,7 @@ Indicator {
         level = fields.length > 4 ? Number(fields[2]) / Number(fields[4]) : 0
     }
 
-    // hyprland.lua sends the new state right after the brightness keys change it:
+    // hypr/modules/binds/media.lua sends the new state right after the brightness keys change it:
     // `custom>>brightness:<brightnessctl line>`. Keep the name in sync with changeBrightness().
     Connections {
         target: Hyprland

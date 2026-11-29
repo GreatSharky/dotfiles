@@ -1,4 +1,7 @@
 {
+  "runtime": {
+    "path": ["?.lua", "?/init.lua", "hypr/?.lua"]
+  },
   "workspace": {
     "library": [
       "/usr/share/hypr/stubs"

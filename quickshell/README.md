@@ -4,7 +4,7 @@ The desktop shell for Hyprland: a top bar, a wallpaper clock, popups and notific
 
 ## Running
 
-- Hyprland starts it from the autostart in `hypr/hyprland.lua` (`quickshell & hyprpaper & ...`).
+- Hyprland starts it from `hypr/modules/autostart.lua` (`quickshell & hyprpaper & ...`).
 - `~/.config/quickshell` is a symlink to this directory, and `shell.qml` is the entry point.
 - `quickshell -c <name>` runs the config in `~/.config/quickshell/<name>/`. `quickshell -p <file>` runs a single file, which is handy for trying one component in isolation.
 - Reloads when files are saved. Reloading sometimes does not trigger after a *new* file is added: save another file again, or restart.
@@ -57,16 +57,16 @@ Layout inside the bar: workspaces on the left, then the window map, the clock in
 - **Fixed-width popup content.** A layout recomputes its own `implicitWidth` from its children, so popup content is a plain `Item` with a fixed `implicitWidth` and the layout fills it. Otherwise the popup resizes and moves when a value changes.
 - **Popups need `focusable: true` on the bar window** to receive keyboard input (the Wi-Fi password field).
 - **Object models:** `Hyprland.workspaces`, `Pipewire.nodes` and similar are models. Use `.values` to get an array, and not on something that is already an array.
-- **Mute state:** the mute keys switch both the PipeWire sink and the ALSA switch (see `hypr/hyprland.lua`), so the two agree.
+- **Mute state:** the mute keys switch both the PipeWire sink and the ALSA switch (see `hypr/modules/binds/media.lua`), so the two agree.
 
 ## Hyprland and Quickshell talking to each other
 
-Hyprland sends no event for a layout swap or for a brightness change, so `hypr/hyprland.lua` emits a custom event after the key runs. Quickshell receives it as `Hyprland.onRawEvent` with `name === "custom"`.
+Hyprland sends no event for a layout swap or for a brightness change, so the Hyprland config emits a custom event after the key runs, through `hypr/modules/quickshell.lua`. Quickshell receives it as `Hyprland.onRawEvent` with `name === "custom"`.
 
 | Event data | Sent by | Handled in |
 | ---------- | ------- | ---------- |
-| `nav-refresh` | `swapColumn` binds (`SUPER+SHIFT+H/L`) | `NavigationBar.qml`, which re-reads the windows |
-| `brightness:<brightnessctl -m line>` | the brightness keys (`changeBrightness`) | `Brightness.qml`, which reads the new value from the event |
+| `nav-refresh` | `swapColumn` binds (`SUPER+SHIFT+H/L`) in `binds/windows.lua` | `NavigationBar.qml`, which re-reads the windows |
+| `brightness:<brightnessctl -m line>` | the brightness keys (`changeBrightness`) in `binds/media.lua` | `Brightness.qml`, which reads the new value from the event |
 
 The event names are plain strings in both places, so change them together.
 
