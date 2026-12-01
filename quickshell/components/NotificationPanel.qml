@@ -8,6 +8,7 @@ Item {
     implicitHeight: layout.implicitHeight
 
     property var modesettings: NotificationStore.settings.modes
+    property var maxListHeight: Screen.height * 0.6
 
     // Everything (111), nosounds(011), nopopups(001), noindicators(000)
     readonly property var modes: [
@@ -76,11 +77,18 @@ Item {
                 }
             }
         }
-        Repeater {
+        ListView {
+            id: listview
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(contentHeight, root.maxListHeight)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+
             model: ScriptModel {
                 values: NotificationStore.panelItems
             }
-            PanelCard {
+            delegate: PanelCard {
                 required property var modelData
                 implicitWidth: root.implicitWidth
                 record: modelData
