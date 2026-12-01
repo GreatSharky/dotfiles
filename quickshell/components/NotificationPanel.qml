@@ -61,7 +61,7 @@ Item {
                     rightMargin: 8
                 }
                 Text {
-                    text: modes[root.modeIndex]?.name ?? ""
+                    text: root.modes[root.modeIndex]?.name ?? ""
                     font.family: Theme.font
                     font.pixelSize: 20
                     color: Theme.fg
@@ -71,7 +71,7 @@ Item {
                 }
 
                 QuickButton {
-                    text: modes[root.modeIndex]?.icon ?? ""
+                    text: root.modes[root.modeIndex]?.icon ?? ""
                     font.pixelSize: 28
                     onClicked: root.nextMode()
                 }
