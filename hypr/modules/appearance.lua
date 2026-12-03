@@ -1,8 +1,8 @@
 -- Gaps, borders, window decoration and the default wallpaper.
 hl.config({
     general = {
-        gaps_in  = 2,
-        gaps_out = 7,
+        gaps_in  = 1,
+        gaps_out = 4,
 
         border_size = 2,
 
@@ -19,7 +19,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 3,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows

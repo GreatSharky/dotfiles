@@ -4,7 +4,7 @@ hl.config({
         kb_layout  = "fi",
         kb_variant = "nodeadkeys",
         kb_model   = "",
-        kb_options = "",
+        kb_options = "caps:escape_shifted_capslock", -- Caps Lock is Esc, Shift + Caps Lock is Caps Lock
         kb_rules   = "",
 
         follow_mouse = 2, -- 2: click to focus, hovering only moves pointer focus (scrolling)

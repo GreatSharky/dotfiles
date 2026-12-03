@@ -48,8 +48,8 @@ hl.window_rule({
     match = { initial_title = "^(" .. TITLE .. ")$" },
     workspace = WORKSPACE .. " silent",
     float = true,
-    size = {"monitor_w", "monitor_h * 0.5"},
-    move = {0,0},
+    size = {"monitor_w * 0.99", "monitor_h * 0.5"},
+    move = {10,0},
 })
 
 -- Only the terminal belongs on its workspace. Anything else opened while it is showing would be
