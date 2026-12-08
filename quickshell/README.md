@@ -55,7 +55,7 @@ Layout inside the bar: workspaces on the left, then the window map, the clock in
 - **Custom icons:** `icons/<name>.svg` or `.png`, with the lowercase window class as the name, wins over the desktop-entry icon. A program inside a terminal is matched on the window title instead (`nvim`, `claude-code` in `terminalPrograms` in `Functions.qml`). Unknown apps fall back to a generic icon.
 - **Do not name a component after a Qt type.** A file that imports `QtQuick.Controls` sees Qt's own `Popup` instead of yours, which is why the popup is called `QuickPopup`.
 - **Fixed-width popup content.** A layout recomputes its own `implicitWidth` from its children, so popup content is a plain `Item` with a fixed `implicitWidth` and the layout fills it. Otherwise the popup resizes and moves when a value changes.
-- **Popups need `focusable: true` on the bar window** to receive keyboard input (the Wi-Fi password field).
+- **Popups need a focusable bar window** to receive keyboard input (the Wi-Fi password field). The bar is focusable only while a popup is open, because a focusable bar takes the keyboard on hover and click-to-focus (`follow_mouse = 2`) does not give it back.
 - **Object models:** `Hyprland.workspaces`, `Pipewire.nodes` and similar are models. Use `.values` to get an array, and not on something that is already an array.
 - **Mute state:** the mute keys switch both the PipeWire sink and the ALSA switch (see `hypr/modules/binds/media.lua`), so the two agree.
 

@@ -32,7 +32,9 @@ Scope {
       mask: Region { item: bar }
       // Lets the popups (which belong to this window) receive keyboard input, e.g. the Wi-Fi
       // password field. The default is false, and a popup of a non-focusable window gets no keys.
-      focusable: true
+      // Only while a popup is open: a focusable bar takes the keyboard as soon as the pointer
+      // hovers it, and with click-to-focus the window does not get it back.
+      focusable: PopupManager.current?.open ?? false
 
       // The visible bar. Everything is positioned relative to this strip.
       Item {
