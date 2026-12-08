@@ -12,6 +12,7 @@ Each directory mirrors its target under `~/.config/`.
 | `quickshell/` | Quickshell: the bar, wallpaper clock, popups and notifications (see its README) | `~/.config/quickshell/` |
 | `git/`        | Global git config and ignore file                             | `~/.config/git/`                      |
 | `ghostty/`    | Ghostty terminal (Tokyo Night theme, JetBrainsMono Nerd Font) | `~/.config/ghostty/`                  |
+| `tmux/`       | tmux (Tokyo Night colors, mouse, vi-style copy mode)          | `~/.config/tmux/`                     |
 | `bash/`       | Bash startup files                                            | `~/.bashrc`, `~/.bash_profile`, `~/.profile` (home) |
 
 `.luarc.json` points the Lua language server at Hyprland's stubs for editor completion.
@@ -51,6 +52,7 @@ Dependencies are designed to be handled by an Ansible-playbook that also does th
 - Hyprland (with Lua config support), hypridle, hyprlock, hyprpaper, hyprlauncher, hyprpolkitagent
 - Quickshell (the bar and notifications, see `quickshell/README.md` for its own requirements). It is the notification server, so no other notification daemon should be running
 - Ghostty
+- tmux
 - Nautilus
 - Firefox
 - NetworkManager
@@ -73,6 +75,7 @@ Dependencies are designed to be handled by an Ansible-playbook that also does th
 - Some Hyprland key binds are Lua functions that also tell Quickshell what changed, by emitting a custom event (for example `nav-refresh` after swapping columns, and the new value after a brightness key). The events and where they are handled are listed in `quickshell/README.md`.
 - Hyprland starts the session programs itself: Quickshell, hyprpaper, Firefox, hypridle, the polkit agent and a quake-style Ghostty. greetd starts the session through an sh-style login shell, which reads `~/.profile` and not `~/.bash_profile`, so `bash/profile` hands over to `bash_profile` when that shell is Bash. Environment specific to the desktop session is set in `hypr/modules/`.
 - Ghostty reads its config only at startup or on reload (Ctrl+Shift+, by default). If a long-running instance, such as the autostarted quake terminal, was started before the config was linked, reload it or restart it.
+- tmux keeps the default Ctrl+B prefix and adds `|` and `-` after it for side-by-side and top-bottom splits in the current directory. A running server does not pick up config changes by itself: run `tmux source-file ~/.config/tmux/tmux.conf`.
 - After a long gap between updates, run a full `sudo pacman -Syu` before installing anything. A stale package database gives 404 errors, and `pacman -Sy <package>` alone is a partial upgrade that can break the system.
 
 ## Planned
