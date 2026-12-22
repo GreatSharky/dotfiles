@@ -7,6 +7,7 @@ Rectangle {
     id: root
     required property var record
     readonly property var notification: record.notification
+    property real headerInset: 0            // room kept free at the right end of the app name's line
 
     // 1. a custom icon from icons/ (by app key, then by app name), the same files the navigation
     //    bar uses, 2. the notification's own image, 3. its icon, 4. the app's desktop-entry icon.
@@ -60,6 +61,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
+                Layout.rightMargin: root.headerInset
                 text: root.appName
                 color: Theme.fgDark
                 font.family: Theme.font

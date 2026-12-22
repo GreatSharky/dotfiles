@@ -13,9 +13,9 @@ Rectangle {
     property var panelIcon: appSettings.panel ? "󰂚" : "󰂛"
     property var indicatorIcon: appSettings.indicator ? "" : ""
 
-    implicitHeight: column.implicitHeight + 2 * border.width
+    implicitHeight: card.implicitHeight + 2 * border.width
     radius: 10
-    color: Theme.surface
+    color: Theme.bgDark
     border.width: 1
     border.color: Theme.border
 
@@ -23,67 +23,49 @@ Rectangle {
         NotificationStore.setAppFlag(record.key, flag, !appSettings[flag]);
     }
 
-    ColumnLayout {
-        id: column
+    NotificationCard {
+        id: card
         anchors.fill: parent
         anchors.margins: root.border.width
-        spacing: 0
+        record: root.record
+        color: "transparent"
+        border.width: 0
+        headerInset: actionRow.width
+    }
 
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: actionRow.implicitHeight + 4
-            color: Theme.bgDark
-            topLeftRadius: root.radius - root.border.width
-            topRightRadius: root.radius - root.border.width
+    // Declared after the card, so it is on top and takes its own clicks.
+    RowLayout {
+        id: actionRow
+        anchors {
+            top: parent.top
+            right: parent.right
+            margins: 6
+        }
+        spacing: 4
 
-            RowLayout {
-                id: actionRow
-                anchors {
-                    fill: parent
-                    leftMargin: 8
-                    rightMargin: 8
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                QuickButton {
-                    text: root.soundIcon
-                    font.pixelSize: 20
-                    onClicked: root.toggle("sound")
-                }
-
-                QuickButton {
-                    text: root.toastIcon
-                    font.pixelSize: 20
-                    onClicked: root.toggle("toast")
-                }
-
-                QuickButton {
-                    text: root.panelIcon
-                    font.pixelSize: 20
-                    //onClicked: root.toggle("panel")
-                }
-
-                QuickButton {
-                    text: root.indicatorIcon
-                    font.pixelSize: 20
-                    onClicked: root.toggle("indicator")
-                }
-
-                QuickButton {
-                    text: ""
-                    font.pixelSize: 20
-                    onClicked: NotificationStore.dismiss(root.record.id)
-                }
-            }
+        CardButton {
+            text: root.soundIcon
+            onClicked: root.toggle("sound")
         }
 
-        NotificationCard {
-            Layout.fillWidth: true
-            record: root.record
-            color: "transparent"
-            border.width: 0
+        CardButton {
+            text: root.toastIcon
+            onClicked: root.toggle("toast")
+        }
+
+        CardButton {
+            text: root.panelIcon
+            //onClicked: root.toggle("panel")
+        }
+
+        CardButton {
+            text: root.indicatorIcon
+            onClicked: root.toggle("indicator")
+        }
+
+        CardButton {
+            text: ""
+            onClicked: NotificationStore.dismiss(root.record.id)
         }
     }
 }
